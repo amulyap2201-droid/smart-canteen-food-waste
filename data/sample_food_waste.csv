@@ -1,0 +1,91 @@
+date,day_of_week,meal_type,num_students,food_prepared_kg,food_served_kg,food_wasted_kg,special_event,event_notes,data_source
+2026-10-27,Tuesday,Breakfast,165,54.06,45.92,8.14,0,,simulated
+2026-10-27,Tuesday,Lunch,286,139.2,115.25,23.95,0,,simulated
+2026-10-27,Tuesday,Dinner,206,85.55,76.28,9.27,0,,simulated
+2026-10-28,Wednesday,Breakfast,156,51.03,43.12,7.91,0,,simulated
+2026-10-28,Wednesday,Lunch,279,140.3,120.96,19.34,0,,simulated
+2026-10-28,Wednesday,Dinner,198,79.97,71.67,8.3,0,,simulated
+2026-10-29,Thursday,Breakfast,170,56.34,48.23,8.11,0,,simulated
+2026-10-29,Thursday,Lunch,273,144.12,120.06,24.06,0,,simulated
+2026-10-29,Thursday,Dinner,201,80.81,70.15,10.66,0,,simulated
+2026-10-30,Friday,Breakfast,152,47.72,41.09,6.63,0,,simulated
+2026-10-30,Friday,Lunch,272,137.44,119.58,17.86,0,,simulated
+2026-10-30,Friday,Dinner,181,73.21,64.96,8.25,0,,simulated
+2026-10-31,Saturday,Breakfast,120,39.57,33.52,6.05,0,,simulated
+2026-10-31,Saturday,Lunch,212,111.04,88.48,22.56,0,,simulated
+2026-10-31,Saturday,Dinner,143,62.88,50.51,12.37,0,,simulated
+2026-11-01,Sunday,Breakfast,63,23.02,17.44,5.58,1,Regional Holiday,simulated
+2026-11-01,Sunday,Lunch,111,59.32,44.94,14.38,1,Regional Holiday,simulated
+2026-11-01,Sunday,Dinner,77,37.65,28.52,9.13,1,Regional Holiday,simulated
+2026-11-02,Monday,Breakfast,137,45.01,39.44,5.57,0,,simulated
+2026-11-02,Monday,Lunch,249,113.95,100.81,13.14,0,,simulated
+2026-11-02,Monday,Dinner,180,75.0,64.61,10.39,0,,simulated
+2026-11-03,Tuesday,Breakfast,160,52.2,45.4,6.8,0,,simulated
+2026-11-03,Tuesday,Lunch,284,131.3,116.94,14.36,0,,simulated
+2026-11-03,Tuesday,Dinner,201,80.61,70.29,10.32,0,,simulated
+2026-11-04,Wednesday,Breakfast,153,46.09,41.7,4.39,0,,simulated
+2026-11-04,Wednesday,Lunch,282,136.83,116.0,20.83,0,,simulated
+2026-11-04,Wednesday,Dinner,201,87.04,74.41,12.63,0,,simulated
+2026-11-05,Thursday,Breakfast,160,51.53,46.21,5.32,0,,simulated
+2026-11-05,Thursday,Lunch,275,131.26,110.77,20.49,0,,simulated
+2026-11-05,Thursday,Dinner,209,83.96,72.69,11.27,0,,simulated
+2026-11-06,Friday,Breakfast,197,64.12,56.24,7.88,1,Annual Tech Fest,simulated
+2026-11-06,Friday,Lunch,330,159.86,135.85,24.01,1,Annual Tech Fest,simulated
+2026-11-06,Friday,Dinner,230,88.97,79.39,9.58,1,Annual Tech Fest,simulated
+2026-11-07,Saturday,Breakfast,143,50.97,41.68,9.29,1,Annual Tech Fest Day 2,simulated
+2026-11-07,Saturday,Lunch,255,140.16,112.12,28.04,1,Annual Tech Fest Day 2,simulated
+2026-11-07,Saturday,Dinner,196,83.85,70.2,13.65,1,Annual Tech Fest Day 2,simulated
+2026-11-08,Sunday,Breakfast,98,34.28,28.54,5.74,0,,simulated
+2026-11-08,Sunday,Lunch,166,84.24,68.37,15.87,0,,simulated
+2026-11-08,Sunday,Dinner,128,59.09,47.72,11.37,0,,simulated
+2026-11-09,Monday,Breakfast,145,46.63,40.32,6.31,0,,simulated
+2026-11-09,Monday,Lunch,267,128.34,113.82,14.52,0,,simulated
+2026-11-09,Monday,Dinner,189,74.95,64.92,10.03,0,,simulated
+2026-11-10,Tuesday,Breakfast,169,50.63,45.64,4.99,0,,simulated
+2026-11-10,Tuesday,Lunch,269,131.47,109.26,22.21,0,,simulated
+2026-11-10,Tuesday,Dinner,202,83.3,71.61,11.69,0,,simulated
+2026-11-11,Wednesday,Breakfast,161,53.91,47.15,6.76,0,,simulated
+2026-11-11,Wednesday,Lunch,281,131.63,113.1,18.53,0,,simulated
+2026-11-11,Wednesday,Dinner,228,99.5,85.67,13.83,0,,simulated
+2026-11-12,Thursday,Breakfast,146,45.11,39.93,5.18,0,,simulated
+2026-11-12,Thursday,Lunch,275,128.79,114.79,14.0,0,,simulated
+2026-11-12,Thursday,Dinner,213,89.5,79.72,9.78,0,,simulated
+2026-11-13,Friday,Breakfast,141,44.02,37.93,6.09,0,,simulated
+2026-11-13,Friday,Lunch,254,129.74,109.1,20.64,0,,simulated
+2026-11-13,Friday,Dinner,195,82.68,73.12,9.56,0,,simulated
+2026-11-14,Saturday,Breakfast,135,45.36,38.01,7.35,1,Childrens Day Cultural Event,simulated
+2026-11-14,Saturday,Lunch,237,124.01,102.61,21.4,1,Childrens Day Cultural Event,simulated
+2026-11-14,Saturday,Dinner,187,80.17,65.91,14.26,1,Childrens Day Cultural Event,simulated
+2026-11-15,Sunday,Breakfast,105,36.04,30.68,5.36,0,,simulated
+2026-11-15,Sunday,Lunch,177,93.75,73.86,19.89,0,,simulated
+2026-11-15,Sunday,Dinner,134,61.81,49.44,12.37,0,,simulated
+2026-11-16,Monday,Breakfast,148,46.85,41.52,5.33,0,,simulated
+2026-11-16,Monday,Lunch,256,126.05,109.26,16.79,0,,simulated
+2026-11-16,Monday,Dinner,191,79.87,70.46,9.41,0,,simulated
+2026-11-17,Tuesday,Breakfast,153,46.36,41.73,4.63,0,,simulated
+2026-11-17,Tuesday,Lunch,292,134.51,118.39,16.12,0,,simulated
+2026-11-17,Tuesday,Dinner,216,90.97,80.67,10.3,0,,simulated
+2026-11-18,Wednesday,Breakfast,156,53.31,44.89,8.42,0,,simulated
+2026-11-18,Wednesday,Lunch,278,126.25,112.6,13.65,0,,simulated
+2026-11-18,Wednesday,Dinner,216,87.71,74.9,12.81,0,,simulated
+2026-11-19,Thursday,Breakfast,146,47.56,40.91,6.65,0,,simulated
+2026-11-19,Thursday,Lunch,268,130.18,109.18,21.0,0,,simulated
+2026-11-19,Thursday,Dinner,212,87.66,78.14,9.52,0,,simulated
+2026-11-20,Friday,Breakfast,145,45.52,39.79,5.73,0,,simulated
+2026-11-20,Friday,Lunch,259,130.32,113.74,16.58,0,,simulated
+2026-11-20,Friday,Dinner,182,72.39,62.41,9.98,0,,simulated
+2026-11-21,Saturday,Breakfast,140,44.16,37.66,6.5,1,Sports Meet,simulated
+2026-11-21,Saturday,Lunch,240,130.15,105.5,24.65,1,Sports Meet,simulated
+2026-11-21,Saturday,Dinner,168,75.54,62.32,13.22,1,Sports Meet,simulated
+2026-11-22,Sunday,Breakfast,101,31.49,26.92,4.57,0,,simulated
+2026-11-22,Sunday,Lunch,174,90.37,75.25,15.12,0,,simulated
+2026-11-22,Sunday,Dinner,131,59.48,47.66,11.82,0,,simulated
+2026-11-23,Monday,Breakfast,166,52.23,46.07,6.16,0,,simulated
+2026-11-23,Monday,Lunch,263,134.35,112.14,22.21,0,,simulated
+2026-11-23,Monday,Dinner,175,69.47,61.41,8.06,0,,simulated
+2026-11-24,Tuesday,Breakfast,154,49.36,44.49,4.87,0,,simulated
+2026-11-24,Tuesday,Lunch,269,129.24,114.05,15.19,0,,simulated
+2026-11-24,Tuesday,Dinner,219,86.85,77.34,9.51,0,,simulated
+2026-11-25,Wednesday,Breakfast,169,51.49,45.74,5.75,0,,simulated
+2026-11-25,Wednesday,Lunch,277,125.51,111.87,13.64,0,,simulated
+2026-11-25,Wednesday,Dinner,203,78.82,70.7,8.12,0,,simulated
