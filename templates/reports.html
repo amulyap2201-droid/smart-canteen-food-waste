@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Reports &amp; Export | Smart Canteen Food Waste{% endblock %}
+{% block page_heading %}Food Waste &amp; Environmental Impact Report{% endblock %}
+{% block page_subheading %}Summary metrics, demand prediction, environmental benefits, and CSV download{% endblock %}
+
+{% block content %}
+<!-- Filter & Export Bar -->
+<div class="eco-card p-3 mb-4 no-print">
+    <form method="GET" action="{{ url_for('reports_page') }}" class="row g-2 align-items-end">
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label small fw-semibold mb-1">Start Date</label>
+            <input type="date" name="start_date" value="{{ filters.start_date }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label small fw-semibold mb-1">End Date</label>
+            <input type="date" name="end_date" value="{{ filters.end_date }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label small fw-semibold mb-1">Meal Type</label>
+            <select name="meal_type" class="form-select form-select-sm">
+                <option value="">All Meals</option>
+                {% for meal in meal_types %}
+                    <option value="{{ meal }}" {% if filters.meal_type == meal %}selected{% endif %}>{{ meal }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label small fw-semibold mb-1">Safety Margin (%)</label>
+            <input type="number" name="safety_margin" min="0" max="15" step="0.5"
+                   value="{{ filters.safety_margin }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-success btn-sm">Apply</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+                <i class="bi bi-printer me-1"></i>Print
+            </button>
+            <a href="{{ url_for('export_report_csv', start_date=filters.start_date, end_date=filters.end_date, meal_type=filters.meal_type, safety_margin=filters.safety_margin) }}"
+               class="btn btn-primary btn-sm ms-auto">
+                <i class="bi bi-filetype-csv me-1"></i>Download CSV
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Report Content -->
+<div class="eco-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start border-bottom pb-3 mb-3">
+        <div>
+            <h2 class="h5 fw-bold mb-1">Smart Canteen Food Waste Management Report</h2>
+            <div class="small text-muted">
+                EVS Assignment (BCS508) &middot; Date Scope: {{ metrics.date_range }} &middot; Generated: {{ generated_at }}
+            </div>
+        </div>
+        <div class="text-end small">
+            <span class="badge badge-staff">{{ metrics.staff_records }} Staff Records</span>
+            <span class="badge badge-simulated ms-1">{{ metrics.simulated_records }} Simulated Records</span>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="p-3 rounded bg-light border">
+                <div class="small text-muted">Total Food Prepared</div>
+                <div class="fs-4 fw-bold">{{ "%.2f"|format(metrics.total_prepared_kg) }} kg</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="p-3 rounded bg-light border">
+                <div class="small text-muted">Total Food Served</div>
+                <div class="fs-4 fw-bold text-success">{{ "%.2f"|format(metrics.total_served_kg) }} kg</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="p-3 rounded bg-light border">
+                <div class="small text-muted">Total Food Wasted</div>
+                <div class="fs-4 fw-bold text-danger">{{ "%.2f"|format(metrics.total_wasted_kg) }} kg</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="p-3 rounded bg-light border">
+                <div class="small text-muted">Waste Percentage</div>
+                <div class="fs-4 fw-bold">{{ "%.2f"|format(metrics.waste_percentage) }}%</div>
+            </div>
+        </div>
+    </div>
+
+    <h3 class="h6 fw-bold mb-2">Meal Type Summary</h3>
+    <div class="table-responsive mb-4">
+        <table class="table table-bordered table-sm align-middle">
+            <thead>
+                <tr>
+                    <th>Meal Type</th>
+                    <th>Records</th>
+                    <th>Avg Students</th>
+                    <th>Prepared (kg)</th>
+                    <th>Served (kg)</th>
+                    <th>Wasted (kg)</th>
+                    <th>Waste %</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in metrics.meal_summary %}
+                <tr>
+                    <td class="fw-semibold">{{ m.meal_type }}</td>
+                    <td>{{ m.records }}</td>
+                    <td>{{ "%.1f"|format(m.avg_students) }}</td>
+                    <td>{{ "%.2f"|format(m.prepared_kg) }}</td>
+                    <td>{{ "%.2f"|format(m.served_kg) }}</td>
+                    <td class="text-danger">{{ "%.2f"|format(m.wasted_kg) }}</td>
+                    <td>{{ "%.2f"|format(m.waste_pct) }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="p-3 rounded border h-100">
+                <h3 class="h6 fw-bold mb-2">Upcoming Food Demand Prediction</h3>
+                <ul class="list-unstyled small mb-2">
+                    <li><strong>Method:</strong> {{ prediction.method_used }}</li>
+                    <li><strong>Target Meal:</strong> {{ prediction.inputs.day_of_week }} {{ prediction.inputs.meal_type }} ({{ prediction.inputs.num_students }} students)</li>
+                    <li><strong>Predicted Demand:</strong> {{ "%.2f"|format(prediction.predicted_demand_kg) }} kg</li>
+                    <li><strong>Recommended Prep ({{ "%.1f"|format(filters.safety_margin) }}% margin):</strong> {{ "%.2f"|format(prediction.recommended_prep_kg) }} kg</li>
+                    <li><strong>Expected Buffer:</strong> {{ "%.2f"|format(prediction.expected_leftover_kg) }} kg</li>
+                </ul>
+                <div class="small text-muted">{{ prediction.disclaimer }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="p-3 rounded border h-100">
+                <h3 class="h6 fw-bold mb-2">Estimated Environmental Impact Summary</h3>
+                <ul class="list-unstyled small mb-2">
+                    <li><strong>Estimated Food Waste Reduced:</strong> {{ "%.2f"|format(env_impact.food_waste_reduced_kg) }} kg</li>
+                    <li><strong>Estimated Meals Saved:</strong> {{ "%.1f"|format(env_impact.estimated_meals_saved) }} meals</li>
+                    <li><strong>Organic Waste Disposal Reduced:</strong> {{ "%.2f"|format(env_impact.organic_waste_disposal_reduced_kg) }} kg</li>
+                    <li><strong>Illustrative CO₂e Avoided:</strong> {{ "%.2f"|format(env_impact.estimated_co2e_avoided_kg) }} kg CO₂e</li>
+                </ul>
+                <div class="small text-muted">
+                    <strong>Stated Assumptions:</strong>
+                    <ul class="mb-0 ps-3">
+                        {% for note in env_impact.assumptions %}
+                            <li>{{ note }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

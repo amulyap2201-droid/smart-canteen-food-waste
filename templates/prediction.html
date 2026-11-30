@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}ML Demand Prediction | Smart Canteen Food Waste{% endblock %}
+{% block page_heading %}ML Food Demand Prediction{% endblock %}
+{% block page_subheading %}Scikit-learn Random Forest forecasting &amp; configurable preparation recommendation{% endblock %}
+
+{% block content %}
+{% if not prediction.model_info.is_ml_trained %}
+<div class="alert alert-warning d-flex align-items-start gap-2 mb-4" role="alert">
+    <i class="bi bi-exclamation-triangle-fill fs-5 mt-1"></i>
+    <div>
+        <strong>Model Training Notice (Transparent Baseline Active):</strong>
+        <div>{{ prediction.model_info.warning_message }}</div>
+    </div>
+</div>
+{% else %}
+<div class="eco-banner mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+        <div class="fw-semibold text-success-emphasis">
+            <i class="bi bi-check-circle-fill me-1"></i>{{ prediction.model_info.model_name }} Active
+        </div>
+        <div class="small text-muted mt-1">{{ prediction.model_info.data_composition_note }}</div>
+    </div>
+    <span class="badge bg-success">80/20 Train-Test Split Evaluated</span>
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <!-- Left Column: Prediction Inputs -->
+    <div class="col-lg-5">
+        <div class="eco-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 fw-bold mb-0">Upcoming Meal Parameters</h2>
+                <button type="button" id="loadMealDefaultsBtn" class="btn btn-sm btn-outline-success">
+                    <i class="bi bi-arrow-repeat me-1"></i>Load Latest Meal History
+                </button>
+            </div>
+
+            <form method="POST" action="{{ url_for('prediction_page') }}">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold" for="predTargetDate">Target Date (Optional Helper)</label>
+                    <input type="date" class="form-control" id="predTargetDate" name="target_date" value="{{ target_date }}">
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold" for="predDaySelect">Day of Week</label>
+                        <select class="form-select" id="predDaySelect" name="day_of_week">
+                            {% for d in days_of_week %}
+                                <option value="{{ d }}" {% if prediction.inputs.day_of_week == d %}selected{% endif %}>{{ d }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold" for="predMealSelect">Meal Type</label>
+                        <select class="form-select" id="predMealSelect" name="meal_type">
+                            {% for m in meal_types %}
+                                <option value="{{ m }}" {% if prediction.inputs.meal_type == m %}selected{% endif %}>{{ m }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold" for="predStudentsInput">Expected Number of Students</label>
+                    <input type="number" class="form-control" id="predStudentsInput" name="num_students"
+                           min="0" step="1" value="{{ prediction.inputs.num_students }}" required>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold" for="predPrevConsInput">Previous Food Served (kg)</label>
+                        <input type="number" class="form-control" id="predPrevConsInput" name="prev_food_consumption_kg"
+                               min="0" step="0.01" value="{{ prediction.inputs.prev_food_consumption_kg }}" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold" for="predPrevWasteInput">Previous Food Waste (kg)</label>
+                        <input type="number" class="form-control" id="predPrevWasteInput" name="prev_food_waste_kg"
+                               min="0" step="0.01" value="{{ prediction.inputs.prev_food_waste_kg }}" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="predSpecialEvent" name="special_event" value="1"
+                               {% if prediction.inputs.special_event == 1 %}checked{% endif %}>
+                        <label class="form-check-label small fw-semibold" for="predSpecialEvent">
+                            Special Event or Holiday Expected
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold d-flex justify-content-between" for="safetyMarginInput">
+                        <span>Safety Margin (%)</span>
+                        <span class="text-muted">Max 15% (avoids over-prep)</span>
+                    </label>
+                    <div class="d-flex align-items-center gap-2">
+                        <input type="range" class="form-range flex-grow-1" id="safetyMarginRange"
+                               min="0" max="15" step="0.5" value="{{ prediction.inputs.safety_margin_pct }}">
+                        <input type="number" class="form-control form-control-sm" style="width: 80px;"
+                               id="safetyMarginInput" name="safety_margin_pct"
+                               min="0" max="15" step="0.5" value="{{ prediction.inputs.safety_margin_pct }}">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100">
+                    <i class="bi bi-lightning-charge me-1"></i>Predict Demand &amp; Recommend Prep
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right Column: Prediction Output & Model Metrics -->
+    <div class="col-lg-7">
+        <!-- Prediction Result Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-4">
+                <div class="eco-card kpi-card">
+                    <div class="kpi-label">Predicted Demand</div>
+                    <div class="kpi-value text-success">{{ "%.2f"|format(prediction.predicted_demand_kg) }} <small class="fs-6 fw-normal">kg</small></div>
+                    <div class="kpi-sub">{{ prediction.method_used }}</div>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="eco-card kpi-card kpi-accent">
+                    <div class="kpi-label">Recommended Prep</div>
+                    <div class="kpi-value">{{ "%.2f"|format(prediction.recommended_prep_kg) }} <small class="fs-6 fw-normal">kg</small></div>
+                    <div class="kpi-sub">Includes {{ "%.1f"|format(prediction.inputs.safety_margin_pct) }}% margin</div>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="eco-card kpi-card kpi-warn">
+                    <div class="kpi-label">Expected Leftover</div>
+                    <div class="kpi-value">{{ "%.2f"|format(prediction.expected_leftover_kg) }} <small class="fs-6 fw-normal">kg</small></div>
+                    <div class="kpi-sub">Hist. avg waste: {{ "%.1f"|format(prediction.historical_avg_waste_kg) }} kg</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommendation Box -->
+        <div class="eco-card p-4 mb-4">
+            <h2 class="h6 fw-bold mb-2">
+                <i class="bi bi-lightbulb-fill text-warning me-1"></i>Smart Food Preparation Recommendation
+            </h2>
+            <p class="fs-6 mb-2">{{ prediction.recommendation_text }}</p>
+            <div class="alert alert-light border small text-muted mb-0">
+                <i class="bi bi-info-circle me-1"></i>{{ prediction.disclaimer }}
+            </div>
+        </div>
+
+        <!-- Honest Model Evaluation Metrics -->
+        <div class="eco-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 fw-bold mb-0">Model Evaluation Metrics (Held-Out Test Split)</h2>
+                <span class="badge text-bg-light border">
+                    {{ prediction.model_info.total_records }} Total Records
+                </span>
+            </div>
+
+            {% if prediction.model_info.is_ml_trained and prediction.model_info.metrics %}
+            <div class="row g-3 mb-3">
+                <div class="col-4">
+                    <div class="p-2 rounded bg-light border text-center">
+                        <div class="small text-muted">MAE (Test)</div>
+                        <div class="fs-5 fw-bold">{{ prediction.model_info.metrics.mae_kg }} kg</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="p-2 rounded bg-light border text-center">
+                        <div class="small text-muted">RMSE (Test)</div>
+                        <div class="fs-5 fw-bold">{{ prediction.model_info.metrics.rmse_kg }} kg</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="p-2 rounded bg-light border text-center">
+                        <div class="small text-muted">R&sup2; Score (Test)</div>
+                        <div class="fs-5 fw-bold">
+                            {{ prediction.model_info.metrics.r2_score if prediction.model_info.metrics.r2_score is not none else "N/A" }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="small text-muted mb-3">
+                Evaluated on {{ prediction.model_info.test_size }} held-out test samples after training on {{ prediction.model_info.train_size }} lag-ready samples
+                ({{ prediction.model_info.simulated_count }} simulated, {{ prediction.model_info.staff_count }} staff-entered).
+            </div>
+
+            <h3 class="small fw-bold text-uppercase text-muted mb-2">Feature Importance Breakdown</h3>
+            <div style="height: 210px; position: relative;">
+                <canvas id="featureImportanceChart"></canvas>
+            </div>
+            <script id="featureImportanceData" type="application/json">{{ prediction.model_info.feature_importances | tojson }}</script>
+            {% else %}
+            <p class="small text-muted mb-0">
+                Meaningful MAE, RMSE, and R&sup2; metrics require at least 15 records (12 lag-ready rows). Add more daily records or load the simulated sample dataset to train and evaluate the Random Forest model.
+            </p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Canteen Food Waste Management System{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="appSidebar">
+        <div class="sidebar-brand">
+            <a href="{{ url_for('dashboard') }}" class="brand-badge">
+                <i class="bi bi-leaf-fill fs-5 text-warning"></i>
+                <span>Smart Canteen</span>
+            </a>
+            <div class="brand-sub">Food Waste Management System</div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('dashboard') }}" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+                <i class="bi bi-speedometer2"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="{{ url_for('records_list') }}" class="nav-link {% if active_page == 'records' %}active{% endif %}">
+                <i class="bi bi-table"></i>
+                <span>Food Waste Records</span>
+            </a>
+            <a href="{{ url_for('add_record') }}" class="nav-link {% if active_page == 'add_record' %}active{% endif %}">
+                <i class="bi bi-plus-circle"></i>
+                <span>Add Daily Record</span>
+            </a>
+            <a href="{{ url_for('prediction_page') }}" class="nav-link {% if active_page == 'prediction' %}active{% endif %}">
+                <i class="bi bi-cpu"></i>
+                <span>ML Demand Prediction</span>
+            </a>
+            <a href="{{ url_for('reports_page') }}" class="nav-link {% if active_page == 'reports' %}active{% endif %}">
+                <i class="bi bi-file-earmark-bar-graph"></i>
+                <span>Reports &amp; CSV</span>
+            </a>
+            <a href="{{ url_for('workflow_page') }}" class="nav-link {% if active_page == 'workflow' %}active{% endif %}">
+                <i class="bi bi-diagram-3"></i>
+                <span>System Architecture</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="fw-semibold text-white">EVS Assignment (BCS508)</div>
+            <div>Sem V &middot; CSE / ISE</div>
+            <div class="mt-1 opacity-75">Local SQLite + Flask + Scikit-learn</div>
+        </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-outline-success btn-sm d-lg-none" type="button" id="sidebarToggleBtn" aria-label="Toggle Menu">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+                <div>
+                    <h1 class="h5 mb-0 fw-bold">{% block page_heading %}Dashboard{% endblock %}</h1>
+                    <div class="small text-muted">{% block page_subheading %}College Canteen Food Waste Monitoring &amp; Demand Forecasting{% endblock %}</div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 no-print">
+                <a href="{{ url_for('add_record') }}" class="btn btn-success btn-sm">
+                    <i class="bi bi-plus-lg me-1"></i>Add Record
+                </a>
+                <a href="{{ url_for('export_report_csv') }}" class="btn btn-outline-success btn-sm">
+                    <i class="bi bi-download me-1"></i>Export CSV
+                </a>
+            </div>
+        </header>
+
+        <main class="page-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

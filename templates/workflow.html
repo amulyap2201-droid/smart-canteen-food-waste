@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}System Architecture | Smart Canteen Food Waste{% endblock %}
+{% block page_heading %}System Architecture &amp; EVS Workflow{% endblock %}
+{% block page_subheading %}Input &rarr; Processing &rarr; Output, Architecture Diagram, Flowchart &amp; Assignment Alignment{% endblock %}
+
+{% block content %}
+<div class="eco-banner mb-4">
+    <div class="fw-bold text-success-emphasis">
+        Environmental Studies and E-Waste Management (BCS508) &middot; Sem V (CSE / ISE)
+    </div>
+    <div class="small text-muted mt-1">
+        Selected Environmental Problem: <strong>Food Waste in College Canteens</strong> &middot;
+        Proposed Digital Solution: <strong>Smart Canteen Food Waste Management System</strong>
+    </div>
+</div>
+
+<!-- Input -> Processing -> Output -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="eco-card p-3 h-100 border-top border-4 border-success">
+            <div class="badge bg-success mb-2">1. INPUT</div>
+            <h2 class="h6 fw-bold">Daily Canteen Data &amp; Sources</h2>
+            <ul class="small text-muted ps-3 mb-0">
+                <li>Date, Day of Week, Meal Type (Breakfast/Lunch/Dinner)</li>
+                <li>Student Attendance / Token Count</li>
+                <li>Food Prepared (kg) &amp; Food Served (kg)</li>
+                <li>Special Event / Holiday Indicator</li>
+                <li><strong>Sources:</strong> Kitchen prep logs, student token counts, post-meal weighing scale, and simulated demo dataset.</li>
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="eco-card p-3 h-100 border-top border-4 border-warning">
+            <div class="badge bg-warning text-dark mb-2">2. PROCESSING</div>
+            <h2 class="h6 fw-bold">Validation, Analytics &amp; ML</h2>
+            <ul class="small text-muted ps-3 mb-0">
+                <li>Input validation (non-negative, served &le; prepared)</li>
+                <li>Auto waste calculation: Prepared &minus; Served</li>
+                <li>Waste % = (Wasted / Prepared) &times; 100</li>
+                <li>Pandas/NumPy daily, weekly, monthly &amp; meal aggregations</li>
+                <li>Scikit-learn Random Forest Regressor (80/20 split) with baseline fallback for small datasets</li>
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="eco-card p-3 h-100 border-top border-4 border-primary">
+            <div class="badge bg-primary mb-2">3. OUTPUT</div>
+            <h2 class="h6 fw-bold">Actionable Insights &amp; Reports</h2>
+            <ul class="small text-muted ps-3 mb-0">
+                <li>Interactive KPI &amp; Chart.js sustainability dashboard</li>
+                <li>Predicted meal demand (kg) &amp; expected leftover</li>
+                <li>Smart preparation recommendation with configurable safety margin</li>
+                <li>Estimated environmental benefits (meals saved, landfill diversion)</li>
+                <li>Downloadable CSV report for canteen &amp; faculty review</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Architecture and Flowchart Diagrams -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="eco-card p-3 h-100">
+            <h2 class="h6 fw-bold mb-2">System Architecture Diagram</h2>
+            <p class="small text-muted mb-3">Layered architecture separating HTML/Chart.js UI, Flask backend, Pandas analytics, Scikit-learn ML, and SQLite storage.</p>
+            <img src="{{ url_for('serve_docs', filename='system_architecture.png') }}"
+                 alt="System Architecture Diagram" class="img-fluid rounded border w-100">
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="eco-card p-3 h-100">
+            <h2 class="h6 fw-bold mb-2">Project Workflow Flowchart</h2>
+            <p class="small text-muted mb-3">End-to-end execution flow from canteen record entry and validation to ML forecasting and CSV reporting.</p>
+            <img src="{{ url_for('serve_docs', filename='project_flowchart.png') }}"
+                 alt="Project Flowchart" class="img-fluid rounded border w-100">
+        </div>
+    </div>
+</div>
+
+<!-- Environmental Benefits & Honest Limitations -->
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="eco-card p-4 h-100">
+            <h2 class="h6 fw-bold mb-3">Expected Environmental Benefits (3&ndash;5 Key Outcomes)</h2>
+            <ol class="small mb-0 ps-3">
+                <li class="mb-2"><strong>Reduced Organic Waste Generation:</strong> Aligning kitchen prep with predicted student demand curbs chronic overcooking.</li>
+                <li class="mb-2"><strong>Lower Landfill Methane Emissions:</strong> Diverting avoidable cooked food waste prevents anaerobic decomposition in municipal dumps.</li>
+                <li class="mb-2"><strong>Resource &amp; Energy Conservation:</strong> Saves embedded agricultural water, grains, and cooking fuel (LPG/electricity) otherwise wasted.</li>
+                <li class="mb-0"><strong>Data-Driven Canteen Accountability:</strong> Quantifiable daily/weekly waste metrics help staff identify high-waste meals and holiday spikes.</li>
+            </ol>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="eco-card p-4 h-100">
+            <h2 class="h6 fw-bold mb-3">Project Limitations (Honest Scope)</h2>
+            <ul class="small text-muted mb-0 ps-3">
+                <li class="mb-2">Not integrated with live college POS/RFID hardware; relies on manual staff entry or simulated demo data.</li>
+                <li class="mb-2">Forecasting tracks total meal weight (kg) rather than dish-level recipe breakdown (e.g., rice vs curry).</li>
+                <li class="mb-2">Environmental impact figures (meals saved, CO₂e avoided) rely on standard planning assumptions, not lab measurements.</li>
+                <li class="mb-0">Prediction accuracy depends on collecting consistent real canteen logs over several weeks.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

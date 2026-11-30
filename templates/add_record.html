@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Add Record | Smart Canteen Food Waste{% endblock %}
+{% block page_heading %}Add Daily Food Waste Record{% endblock %}
+{% block page_subheading %}Log prepared, served, and auto-calculated leftover food quantities{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="eco-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 fw-bold mb-0">Canteen Meal Data Entry</h2>
+                <span class="badge badge-staff" id="liveWastePctBadge">Waste: --%</span>
+            </div>
+
+            <form method="POST" action="{{ url_for('add_record') }}">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="recordDateInput">Date *</label>
+                        <input type="date" class="form-control" id="recordDateInput" name="date"
+                               value="{{ form_data.get('date', default_date) }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="recordDayDisplay">Day of Week (Auto)</label>
+                        <input type="text" class="form-control bg-light" id="recordDayDisplay"
+                               value="{{ default_day }}" readonly>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="mealTypeSelect">Meal Type *</label>
+                        <select class="form-select" id="mealTypeSelect" name="meal_type" required>
+                            {% for meal in meal_types %}
+                                <option value="{{ meal }}" {% if form_data.get('meal_type', 'Lunch') == meal %}selected{% endif %}>{{ meal }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="numStudentsInput">Number of Students *</label>
+                        <input type="number" class="form-control" id="numStudentsInput" name="num_students"
+                               min="0" step="1" placeholder="e.g., 250"
+                               value="{{ form_data.get('num_students', '') }}" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold" for="foodPreparedInput">Food Prepared (kg) *</label>
+                        <input type="number" class="form-control" id="foodPreparedInput" name="food_prepared_kg"
+                               min="0" step="0.01" placeholder="e.g., 105.0"
+                               value="{{ form_data.get('food_prepared_kg', '') }}" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold" for="foodServedInput">Food Served (kg) *</label>
+                        <input type="number" class="form-control" id="foodServedInput" name="food_served_kg"
+                               min="0" step="0.01" placeholder="e.g., 92.5"
+                               value="{{ form_data.get('food_served_kg', '') }}" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold" for="foodWastedDisplay">Leftover / Wasted (kg)</label>
+                        <input type="text" class="form-control bg-light fw-bold text-danger" id="foodWastedDisplay"
+                               placeholder="Auto-calculated" readonly>
+                    </div>
+
+                    <div class="col-12">
+                        <div id="servedValidationHint" class="alert alert-danger py-2 small d-none mb-0"></div>
+                    </div>
+
+                    <div class="col-md-5">
+                        <div class="form-check form-switch mt-2">
+                            <input class="form-check-input" type="checkbox" id="specialEventCheck" name="special_event" value="1"
+                                   {% if form_data.get('special_event') in ('1', 'on', 'true') %}checked{% endif %}>
+                            <label class="form-check-label fw-semibold" for="specialEventCheck">
+                                Special Event / Holiday
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-7">
+                        <label class="form-label fw-semibold" for="eventNotesInput">Event / Holiday Note (Optional)</label>
+                        <input type="text" class="form-control" id="eventNotesInput" name="event_notes" maxlength="120"
+                               placeholder="e.g., Tech Fest, Exam Week, Public Holiday"
+                               value="{{ form_data.get('event_notes', '') }}">
+                    </div>
+                </div>
+
+                <hr class="my-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="{{ url_for('records_list') }}" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-success" id="recordSubmitBtn">
+                        <i class="bi bi-check2-circle me-1"></i>Save Staff Record
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

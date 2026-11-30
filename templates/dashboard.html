@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Smart Canteen Food Waste{% endblock %}
+{% block page_heading %}Sustainability Dashboard{% endblock %}
+{% block page_subheading %}Real-time monitoring, trend analysis, demand forecasting &amp; environmental impact{% endblock %}
+
+{% block content %}
+<!-- Data Source Transparency Banner -->
+<div class="eco-banner mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div>
+        <div class="fw-semibold text-success-emphasis">
+            <i class="bi bi-database-check me-1"></i>
+            Local SQLite Prototype &middot; {{ metrics.total_records }} Total Records
+            <span class="badge badge-staff ms-2">{{ metrics.staff_records }} Staff Entries</span>
+            <span class="badge badge-simulated ms-1">{{ metrics.simulated_records }} Simulated Demo Records</span>
+        </div>
+        <div class="small text-muted mt-1">
+            Date range: {{ metrics.date_range }}. This prototype is not connected to a live college POS system; sample data is clearly labelled as simulated.
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('prediction_page') }}" class="btn btn-sm btn-success">
+            <i class="bi bi-cpu me-1"></i>Run Custom Prediction
+        </a>
+        <a href="{{ url_for('workflow_page') }}" class="btn btn-sm btn-outline-success">
+            <i class="bi bi-diagram-3 me-1"></i>Architecture
+        </a>
+    </div>
+</div>
+
+{% if metrics.total_records == 0 %}
+<div class="eco-card p-4 text-center mb-4">
+    <i class="bi bi-inbox fs-1 text-success"></i>
+    <h2 class="h5 mt-2 fw-bold">No Food Waste Records Yet</h2>
+    <p class="text-muted mb-3">
+        The database is currently empty. Add a canteen meal record or load the simulated 30-day sample dataset for demonstration.
+    </p>
+    <div class="d-flex justify-content-center gap-2">
+        <a href="{{ url_for('add_record') }}" class="btn btn-success">Add First Record</a>
+        <form method="POST" action="{{ url_for('reload_sample_data') }}">
+            <button type="submit" class="btn btn-outline-success">Load Simulated Sample Data</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- KPI Cards Row -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="eco-card kpi-card">
+            <div class="kpi-label">Food Prepared</div>
+            <div class="kpi-value">{{ "%.1f"|format(metrics.total_prepared_kg) }} <small class="fs-6 fw-normal">kg</small></div>
+            <div class="kpi-sub">Across {{ metrics.total_records }} meals</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="eco-card kpi-card kpi-accent">
+            <div class="kpi-label">Food Served</div>
+            <div class="kpi-value">{{ "%.1f"|format(metrics.total_served_kg) }} <small class="fs-6 fw-normal">kg</small></div>
+            <div class="kpi-sub">Avg {{ "%.0f"|format(metrics.avg_students_per_meal) }} students/meal</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="eco-card kpi-card kpi-danger">
+            <div class="kpi-label">Food Wasted</div>
+            <div class="kpi-value text-danger">{{ "%.1f"|format(metrics.total_wasted_kg) }} <small class="fs-6 fw-normal">kg</small></div>
+            <div class="kpi-sub">Avg {{ "%.1f"|format(metrics.avg_daily_waste_kg) }} kg/day</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="eco-card kpi-card kpi-warn">
+            <div class="kpi-label">Waste Percentage</div>
+            <div class="kpi-value">{{ "%.1f"|format(metrics.waste_percentage) }}<small class="fs-6 fw-normal">%</small></div>
+            <div class="kpi-sub">Wasted / Prepared</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="eco-card kpi-card">
+            <div class="kpi-label">Predicted Demand</div>
+            <div class="kpi-value text-success">{{ "%.1f"|format(prediction.predicted_demand_kg) }} <small class="fs-6 fw-normal">kg</small></div>
+            <div class="kpi-sub">{{ prediction.inputs.day_of_week[:3] }} Lunch &middot; {{ "ML" if prediction.model_info.is_ml_trained else "Baseline" }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="eco-card kpi-card kpi-accent">
+            <div class="kpi-label">Est. Waste Reduction</div>
+            <div class="kpi-value text-success">{{ "%.1f"|format(metrics.estimated_reduction_kg) }} <small class="fs-6 fw-normal">kg</small></div>
+            <div class="kpi-sub">{{ "%.0f"|format(metrics.estimated_reduction_pct) }}% avoidable (est.)</div>
+        </div>
+    </div>
+</div>
+
+<!-- Smart Recommendation Strip -->
+<div class="eco-card p-3 mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+            <span class="badge bg-success me-2">Smart Prep Recommendation</span>
+            <span class="fw-medium">{{ prediction.recommendation_text }}</span>
+            <div class="small text-muted mt-1">{{ prediction.disclaimer }}</div>
+        </div>
+        <a href="{{ url_for('prediction_page') }}" class="btn btn-sm btn-outline-success flex-shrink-0">
+            Adjust Margin &amp; Inputs
+        </a>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="eco-card p-3 h-100">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h2 class="h6 fw-bold mb-0">Food Prepared vs Served vs Wasted</h2>
+                    <div class="small text-muted">Switch between daily, weekly, and monthly aggregations</div>
+                </div>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Timeframe switch">
+                    <button type="button" class="btn btn-success" data-trend-period="daily">Daily</button>
+                    <button type="button" class="btn btn-outline-success" data-trend-period="weekly">Weekly</button>
+                    <button type="button" class="btn btn-outline-success" data-trend-period="monthly">Monthly</button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="wasteTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="eco-card p-3 h-100">
+            <h2 class="h6 fw-bold mb-0">Food Waste by Meal Type</h2>
+            <div class="small text-muted mb-3">Share of total leftover food across meals</div>
+            <div class="chart-container">
+                <canvas id="mealWasteChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Second Row: Weekday Pattern & Environmental Impact -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="eco-card p-3 h-100">
+            <h2 class="h6 fw-bold mb-0">Day-of-Week Consumption &amp; Waste Pattern</h2>
+            <div class="small text-muted mb-3">Average kg served vs wasted per meal by weekday</div>
+            <div class="chart-container-sm">
+                <canvas id="weekdayWasteChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="eco-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="h6 fw-bold mb-0">Estimated Environmental Impact</h2>
+                <span class="badge text-bg-light border">Planning Estimates</span>
+            </div>
+            <p class="small text-muted mb-3">
+                Estimated benefits if over-preparation is aligned to predicted demand with a {{ "%.1f"|format(safety_margin_pct) }}% operational margin:
+            </p>
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <div class="p-2 rounded bg-light border">
+                        <div class="small text-muted">Food Waste Reduced</div>
+                        <div class="fs-5 fw-bold text-success">{{ "%.1f"|format(env_impact.food_waste_reduced_kg) }} kg</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-2 rounded bg-light border">
+                        <div class="small text-muted">Estimated Meals Saved</div>
+                        <div class="fs-5 fw-bold text-success">{{ "%.0f"|format(env_impact.estimated_meals_saved) }} meals</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-2 rounded bg-light border">
+                        <div class="small text-muted">Organic Disposal Reduced</div>
+                        <div class="fs-5 fw-bold text-success">{{ "%.1f"|format(env_impact.organic_waste_disposal_reduced_kg) }} kg</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-2 rounded bg-light border">
+                        <div class="small text-muted">Illustrative CO₂e Avoided</div>
+                        <div class="fs-5 fw-bold text-success">{{ "%.1f"|format(env_impact.estimated_co2e_avoided_kg) }} kg</div>
+                    </div>
+                </div>
+            </div>
+            <div class="small text-muted">
+                <strong>Assumptions:</strong> 0.40 kg/meal portion; 1:1 organic landfill diversion; ~2.5 kg CO₂e/kg approximate factor. These are illustrative estimates, not direct scientific measurements.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Meal Summary & Recent Records -->
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="eco-card p-3 h-100">
+            <h2 class="h6 fw-bold mb-3">Meal-Wise Performance Breakdown</h2>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Meal</th>
+                            <th>Records</th>
+                            <th>Prepared</th>
+                            <th>Wasted</th>
+                            <th>Waste %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in metrics.meal_summary %}
+                        <tr>
+                            <td class="fw-semibold">{{ m.meal_type }}</td>
+                            <td>{{ m.records }}</td>
+                            <td>{{ "%.1f"|format(m.prepared_kg) }} kg</td>
+                            <td class="text-danger">{{ "%.1f"|format(m.wasted_kg) }} kg</td>
+                            <td>{{ "%.1f"|format(m.waste_pct) }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="eco-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 fw-bold mb-0">Recent Meal Records</h2>
+                <a href="{{ url_for('records_list') }}" class="btn btn-sm btn-outline-success">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Meal</th>
+                            <th>Prepared</th>
+                            <th>Served</th>
+                            <th>Wasted</th>
+                            <th>Source</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in recent_records %}
+                        <tr>
+                            <td>{{ r.date }}</td>
+                            <td>{{ r.meal_type }}</td>
+                            <td>{{ "%.1f"|format(r.food_prepared_kg) }} kg</td>
+                            <td>{{ "%.1f"|format(r.food_served_kg) }} kg</td>
+                            <td class="text-danger fw-semibold">{{ "%.1f"|format(r.food_wasted_kg) }} kg</td>
+                            <td>
+                                {% if r.data_source == 'staff' %}
+                                    <span class="badge badge-staff">Staff</span>
+                                {% else %}
+                                    <span class="badge badge-simulated">Simulated</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-3">No records found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script id="dashboardChartData" type="application/json">{{ chart_data | tojson }}</script>
+{% endblock %}
