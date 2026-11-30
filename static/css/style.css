@@ -1,0 +1,258 @@
+:root {
+    --eco-primary: #15803d;
+    --eco-primary-dark: #14532d;
+    --eco-primary-light: #dcfce7;
+    --eco-accent: #10b981;
+    --eco-bg: #f4f7f5;
+    --eco-surface: #ffffff;
+    --eco-border: #e2e8f0;
+    --eco-text: #1e293b;
+    --eco-muted: #64748b;
+    --eco-warning: #d97706;
+    --eco-danger: #dc2626;
+    --sidebar-width: 260px;
+}
+
+body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--eco-bg);
+    color: var(--eco-text);
+    margin: 0;
+}
+
+/* Layout */
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: var(--sidebar-width);
+    background: linear-gradient(180deg, #14532d 0%, #166534 100%);
+    color: #ffffff;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 1030;
+}
+
+.sidebar-brand {
+    padding: 1.35rem 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.sidebar-brand .brand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.sidebar-brand .brand-sub {
+    font-size: 0.75rem;
+    color: #bbf7d0;
+    margin-top: 0.25rem;
+}
+
+.sidebar-nav {
+    padding: 1rem 0.75rem;
+    flex-grow: 1;
+    overflow-y: auto;
+}
+
+.sidebar-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: rgba(255, 255, 255, 0.85);
+    padding: 0.68rem 0.9rem;
+    border-radius: 0.5rem;
+    margin-bottom: 0.25rem;
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-nav .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+
+.sidebar-nav .nav-link.active {
+    background-color: #ffffff;
+    color: var(--eco-primary-dark);
+    font-weight: 600;
+}
+
+.sidebar-footer {
+    padding: 1rem 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 0.76rem;
+    color: #bbf7d0;
+}
+
+.main-area {
+    flex-grow: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    background-color: var(--eco-surface);
+    border-bottom: 1px solid var(--eco-border);
+    padding: 0.85rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.page-content {
+    padding: 1.5rem;
+    flex-grow: 1;
+}
+
+/* Cards & KPIs */
+.eco-card {
+    background-color: var(--eco-surface);
+    border: 1px solid var(--eco-border);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.kpi-card {
+    padding: 1.15rem 1.2rem;
+    height: 100%;
+    border-left: 4px solid var(--eco-primary);
+}
+
+.kpi-card.kpi-warn {
+    border-left-color: var(--eco-warning);
+}
+
+.kpi-card.kpi-danger {
+    border-left-color: var(--eco-danger);
+}
+
+.kpi-card.kpi-accent {
+    border-left-color: var(--eco-accent);
+}
+
+.kpi-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--eco-muted);
+    margin-bottom: 0.35rem;
+}
+
+.kpi-value {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--eco-text);
+    line-height: 1.2;
+}
+
+.kpi-sub {
+    font-size: 0.8rem;
+    color: var(--eco-muted);
+    margin-top: 0.35rem;
+}
+
+.chart-container {
+    position: relative;
+    height: 310px;
+    width: 100%;
+}
+
+.chart-container-sm {
+    position: relative;
+    height: 270px;
+    width: 100%;
+}
+
+/* Badges */
+.badge-simulated {
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+    font-weight: 600;
+}
+
+.badge-staff {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+    font-weight: 600;
+}
+
+.eco-banner {
+    background-color: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 0.75rem;
+    padding: 1rem 1.2rem;
+}
+
+.table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 1px solid var(--eco-border);
+}
+
+/* Mobile Sidebar */
+@media (max-width: 991.98px) {
+    .sidebar {
+        position: fixed;
+        left: -270px;
+        transition: left 0.2s ease-in-out;
+    }
+
+    .sidebar.open {
+        left: 0;
+    }
+
+    .sidebar-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 1025;
+    }
+
+    .sidebar-backdrop.show {
+        display: block;
+    }
+
+    .page-content {
+        padding: 1rem;
+    }
+}
+
+@media print {
+    .sidebar,
+    .topbar,
+    .no-print {
+        display: none !important;
+    }
+
+    .main-area {
+        width: 100%;
+    }
+
+    .eco-card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+    }
+}
